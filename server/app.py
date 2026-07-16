@@ -1,6 +1,7 @@
 from flask import Flask, request, jsonify
 from telegram_helper import send_message
 from diagnosis import diagnose
+from state_manager import is_state_changed
 
 app = Flask(__name__)
 
@@ -35,8 +36,8 @@ def report():
 
         💡 Rekomendasi :
         {result["recommendation"]}
-        """
-    
+        """    
+    if is_state_changed(result):
     send_message(message)
     
     required_fields = [
