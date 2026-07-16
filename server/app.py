@@ -17,34 +17,41 @@ def report():
     rssi = data["rssi"]
     internet = data ["internet"]
     dns = data["dns"]
-    
+        
     result = diagnose(data)
 
     message = f"""
-    NetProbie Test Report 
-    Device : {device}
-    WiFi : {wifi}
-    RSSI : {rssi} dBm
-    Internet : {internet}
-    DNS : {dns}
-    Diagnosis awal : {result}
-    """
+        📡 NetProbie Report
+
+        📟 Device : {device}
+
+        📶 RSSI : {rssi} dBm
+
+        🟢 Status :
+        {result["status"]}
+
+        🧠 Diagnosis :
+        {result["diagnosis"]}
+
+        💡 Rekomendasi :
+        {result["recommendation"]}
+        """
     
     send_message(message)
     
     required_fields = [
-    "device",
-    "wifi",
-    "rssi",
-    "internet",
-    "dns"
-    ]
+        "device",
+        "wifi",
+        "rssi",
+        "internet",
+        "dns"
+        ]
 
     for field in required_fields:
         if field not in data:
             return jsonify({
-                "status": "error",
-                "message": f"Missing field: {field}"
+            "status": "error",
+            "message": f"Missing field: {field}"
             }), 400
     
     print("===== DATA MASUK =====")
@@ -54,7 +61,7 @@ def report():
     return jsonify({
         "status": "success",
         "message": "Data received"
-    })
+    }), 200
 
 if __name__ == "__main__":
     app.run(debug=True)
