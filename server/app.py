@@ -2,6 +2,16 @@ from flask import Flask, request, jsonify
 from telegram_helper import send_message
 from diagnosis import diagnose
 from state_manager import is_state_changed
+from config import CHAT_ID
+from datetime import datetime
+from message_formatter import format_status
+from database import init_db
+from database import save_report_db
+from database import get_last_report_db
+from database import get_history
+from message_formatter import format_history
+from report_builder import build_report
+from message_formatter import format_guidance
 
 app = Flask(__name__)
 
@@ -13,6 +23,21 @@ def home():
 def report():
 
     data = request.get_json()
+    
+    required_fields = [
+            "device",
+            "wifi",
+            "rssi",
+            "internet",
+            "dns"
+            ]
+    for field in required_fields:
+            if field not in data:
+                return jsonify({
+                "status": "error",
+                "message": f"Missing field: {field}"
+                }), 400
+                
     device = data["device"]
     wifi = data ["wifi"]
     rssi = data["rssi"]
@@ -20,40 +45,18 @@ def report():
     dns = data["dns"]
         
     result = diagnose(data)
-
-    message = f"""
-        📡 NetProbie Report
-
-        📟 Device : {device}
-
-        📶 RSSI : {rssi} dBm
-
-        🟢 Status :
-        {result["status"]}
-
-        🧠 Diagnosis :
-        {result["diagnosis"]}
-
-        💡 Rekomendasi :
-        {result["recommendation"]}
-        """    
-    if is_state_changed(result):
-    send_message(message)
+    report = build_report(data, result)
     
-    required_fields = [
-        "device",
-        "wifi",
-        "rssi",
-        "internet",
-        "dns"
-        ]
+    save_report_db(report)
 
-    for field in required_fields:
-        if field not in data:
-            return jsonify({
-            "status": "error",
-            "message": f"Missing field: {field}"
-            }), 400
+
+    message = format_status(report)
+    
+    if is_state_changed(report):
+        send_message(CHAT_ID, message)
+    
+
+    
     
     print("===== DATA MASUK =====")
     print(data)
@@ -64,5 +67,51 @@ def report():
         "message": "Data received"
     }), 200
 
+@app.route("/webhook", methods=["POST"])
+def webhook():
+    print("Webhook dipanggil!")
+
+    data = request.get_json()
+    command = data["message"]["text"]
+    chat_id = data["message"]["chat"]["id"]
+
+    print(f"Command : {command}")
+    print(f"Chat ID : {chat_id}")
+    
+    if command == "/status":
+        report = get_last_report_db()
+
+        if report is None:
+            send_message(chat_id, "📭 Belum ada report yang diterima.")
+        else:
+            message = format_status(report)
+            send_message(chat_id, message)
+
+    elif command == "/help":
+        print("User meminta bantuan.")
+
+    elif command == "/history":
+        history = get_history()
+        message = format_history(history)
+        send_message(chat_id, message)
+
+    elif command == "/guidance":
+
+        report = get_last_report_db()
+
+        if report is None:
+            send_message(chat_id, "📭 Belum ada report yang tersimpan.")
+        else:
+            message = format_guidance(report)
+            send_message(chat_id, message)
+        
+    else:
+        print("Command tidak dikenal.")
+
+    return jsonify({
+        "status": "received"
+    }), 200
+    
 if __name__ == "__main__":
+    init_db()
     app.run(debug=True)
