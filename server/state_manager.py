@@ -1,4 +1,5 @@
 last_result = None
+last_state = None
 
 
 def is_state_changed(current_result):
@@ -15,6 +16,20 @@ def is_state_changed(current_result):
         or current_result["diagnosis"] != last_result["diagnosis"]
     ):
         last_result = current_result
+        return True
+
+    return False
+
+def is_state_changed(report):
+
+    global last_state
+
+    current_state = report["status"]
+
+    if current_state != last_state:
+
+        last_state = current_state
+
         return True
 
     return False

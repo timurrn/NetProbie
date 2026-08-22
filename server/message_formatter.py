@@ -6,6 +6,10 @@ def format_status(report):
 📟 Device :
 {report["device"]}
 
+📶 Network : {report["network"]}
+
+🌐 IP : {report["ip"]}
+
 🕒 Last Update :
 {report["timestamp"]}
 

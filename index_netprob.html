@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>NetProbie Setup</title>
+
+<style>
+body { background-color: #ccffea;
+    font-family: 'Segoe UI';
+}
+
+.container{
+    max-width: 390px;
+    margin: auto;
+}
+
+input{
+    width:100%;
+
+    padding:12px;
+
+    margin-top:6px;
+
+    margin-bottom:16px;
+
+    border-radius:8px;
+
+    border:1px solid #ccc;
+
+    box-sizing:border-box;
+}
+
+.button {
+    background-color: #005f3c;
+    border: none;
+    color: white;
+    padding: 15px 32px;
+    text-align: center;
+    text-decoration: none;
+    width: 100%;
+    font-size: 16px;
+    margin: center;
+    cursor: pointer;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+<h1 style="text-align:center; color: #005f3c;">NetProbie</h1>
+
+<p style="text-align:center;">Network Diagnostic Probe</p>
+
+<form action="/config" method="POST">
+
+    <label for="device">Device Name</label> <br>
+    <input type="text" id="device" name="device">  <br>
+
+    <label for="ssid">SSID</label> <br>
+    <input type="text" id="ssid" name="ssid" required>  <br>
+
+    <label for="pw">Password</label> <br>
+    <input type="password" id="password" name="password" required>  <br>
+
+    <label for="ip_server">IP Server</label> <br>
+    <input type="text" id="server_ip" name="ip_server" required>  <br>
+
+
+<button type="submit" class="button" name="save_config" >Save Configuration</button>
+
+</form>
+
+</div>
+
+</body>
+
+</html>

@@ -26,10 +26,14 @@ def report():
     
     required_fields = [
             "device",
+            "network",
+            "ip",
             "wifi",
             "rssi",
-            "internet",
-            "dns"
+            "internet", 
+            "dns",
+            "latency",
+            "packet_loss"
             ]
     for field in required_fields:
             if field not in data:
@@ -39,15 +43,26 @@ def report():
                 }), 400
                 
     device = data["device"]
+    network = data["network"]
+    ip = data["ip"]
     wifi = data ["wifi"]
     rssi = data["rssi"]
     internet = data ["internet"]
     dns = data["dns"]
         
     result = diagnose(data)
+    print("===== DIAGNOSIS =====")
+    print(result)
+    print("=====================")
+
     report = build_report(data, result)
     
+    print("===== REPORT =====")
+    print(report)
+    print("==================")
+    
     save_report_db(report)
+    print("Report saved to database.")
 
 
     message = format_status(report)
@@ -114,4 +129,4 @@ def webhook():
     
 if __name__ == "__main__":
     init_db()
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)

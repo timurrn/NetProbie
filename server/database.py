@@ -15,6 +15,8 @@ def init_db():
         CREATE TABLE IF NOT EXISTS reports (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             device TEXT,
+            network TEXT,
+            ip TEXT,    
             wifi INTEGER,
             rssi INTEGER,
             internet INTEGER,
@@ -38,6 +40,8 @@ def save_report_db(report):
     cursor.execute("""
         INSERT INTO reports (
             device,
+            network,
+            ip,
             wifi,
             rssi,
             internet,
@@ -48,9 +52,11 @@ def save_report_db(report):
             recommendation,
             timestamp
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?,?,?)
     """, (
         report["device"],
+        report["network"],
+        report["ip"],
         report["wifi"],
         report["rssi"],
         report["internet"],
@@ -73,6 +79,8 @@ def get_last_report_db():
     cursor.execute("""
         SELECT
             device,
+            network,
+            ip,
             wifi,
             rssi,
             internet,
@@ -95,18 +103,21 @@ def get_last_report_db():
         return None
 
     report = {
-        "device": row[0],
-        "wifi": bool(row[1]),
-        "rssi": row[2],
-        "internet": bool(row[3]),
-        "dns": bool(row[4]),
-        "status": row[5],
-        "code":row[6],
-        "diagnosis": row[7],
-        "recommendation": row[8],
-        "timestamp": row[9]
-    }
+    "device": row[0],
+    "network": row[1],
+    "ip": row[2],
 
+    "wifi": bool(row[3]),
+    "rssi": row[4],
+    "internet": bool(row[5]),
+    "dns": bool(row[6]),
+
+    "status": row[7],
+    "code": row[8],
+    "diagnosis": row[9],
+    "recommendation": row[10],
+    "timestamp": row[11]
+    }
     return report
 
 def get_history(limit=5):
