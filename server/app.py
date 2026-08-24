@@ -1,19 +1,22 @@
 from flask import Flask, request, jsonify
-from telegram_helper import send_message
+from telegram_helper import send_message, MAIN_MENU
 from diagnosis import diagnose
 from state_manager import is_state_changed
 from config import CHAT_ID
 from datetime import datetime
 from message_formatter import format_status
 from database import init_db
+from database import migrate_db
 from database import save_report_db
 from database import get_last_report_db
 from database import get_history
 from message_formatter import format_history
+from message_formatter import format_current_status, format_setup_info
 from report_builder import build_report
 from message_formatter import format_guidance
 
 app = Flask(__name__)
+
 
 @app.route("/")
 def home():
@@ -84,49 +87,121 @@ def report():
 
 @app.route("/webhook", methods=["POST"])
 def webhook():
+
     print("Webhook dipanggil!")
 
     data = request.get_json()
+
     command = data["message"]["text"]
     chat_id = data["message"]["chat"]["id"]
 
     print(f"Command : {command}")
     print(f"Chat ID : {chat_id}")
     
-    if command == "/status":
+    if command == "/start":
+
+        message = """🤖 NETPROBIE
+
+            Welcome to NetProbie!
+
+            Your network diagnostic probe is ready.
+
+            Choose an option below to monitor your network."""
+
+        send_message(
+            chat_id,
+            message,
+            MAIN_MENU
+        )
+
+    elif command in ["/status", "📊 Current Status"]:
+
         report = get_last_report_db()
 
         if report is None:
-            send_message(chat_id, "📭 Belum ada report yang diterima.")
+
+            send_message(
+                chat_id,
+                "📭 Belum ada report yang diterima."
+            )
+
         else:
-            message = format_status(report)
-            send_message(chat_id, message)
 
-    elif command == "/help":
-        print("User meminta bantuan.")
+            message = format_current_status(report)
 
-    elif command == "/history":
-        history = get_history()
+            send_message(
+                chat_id,
+                message
+            )
+
+    elif command in ["/history", "📜 History"]:
+
+        history = get_history(limit=5)
+
         message = format_history(history)
-        send_message(chat_id, message)
 
-    elif command == "/guidance":
+        send_message(
+            chat_id,
+            message
+        )
+    
+    elif command in ["/setup", "⚙️ Setup Information"]:
 
         report = get_last_report_db()
 
         if report is None:
-            send_message(chat_id, "📭 Belum ada report yang tersimpan.")
+
+            send_message(
+                chat_id,
+                "📭 Belum ada report yang tersimpan."
+            )
+
         else:
-            message = format_guidance(report)
-            send_message(chat_id, message)
-        
+
+            message = format_setup_info(
+                report,
+                "192.168.1.11"
+            )
+
+            send_message(
+                chat_id,
+                message
+            )
+
+    # elif command == "/guidance":
+
+    #     report = get_last_report_db()
+
+    #     if report is None:
+
+    #         send_message(
+    #             chat_id,
+    #             "📭 Belum ada report yang tersimpan."
+    #         )
+
+    #     else:
+
+    #         message = format_guidance(report)
+
+    #         send_message(
+    #             chat_id,
+    #             message
+    #         )
+
+    # elif command == "/help":
+
+    #     print("User meminta bantuan.")
+
     else:
+
         print("Command tidak dikenal.")
 
     return jsonify({
         "status": "received"
     }), 200
-    
+
 if __name__ == "__main__":
     init_db()
+    migrate_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
+    

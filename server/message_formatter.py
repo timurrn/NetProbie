@@ -31,20 +31,29 @@ def format_status(report):
 def format_history(history):
 
     if not history:
-        return "📭 Belum ada histori."
+        return "📜 No history available yet."
 
-    message = "📜 Last Reports\n\n"
+    message = "📜 NETPROBIE HISTORY\n\n"
 
-    for report in history:
+    for i, report in enumerate(history, start=1):
+
+        status_icon = {
+            "OK": "🟢",
+            "WARNING": "🟡",
+            "CRITICAL": "🔴"
+        }.get(report["status"], "⚪")
 
         message += (
-            f"🕒 {report['timestamp']}\n"
-            f"🟢 {report['status']}\n"
-            f"{report['diagnosis']}\n"
-            "--------------------\n"
+            f"{i}. {status_icon} {report['status']}\n"
+            f"   {report['timestamp']}\n"
+            f"   Latency: {report.get('latency', '-')} ms\n"
+            f"   Packet Loss: {report.get('packet_loss', '-')}%\n"
+            f"   {report['code']}\n"
+            f"   {report['diagnosis']}\n\n"
         )
 
-    return message
+    return message.strip()
+
 
 def format_guidance(report):
     GUIDANCE = {
@@ -106,3 +115,101 @@ def format_guidance(report):
         message += f"\n{i}. {step}"
 
     return message
+
+def format_current_status(report):
+
+    if report is None:
+        return "📊 No report available yet."
+
+    status_icon = {
+        "OK": "🟢",
+        "WARNING": "🟡",
+        "CRITICAL": "🔴"
+    }.get(report["status"], "⚪")
+
+    wifi_status = "OK" if report["wifi"] else "FAILED"
+    internet_status = "OK" if report["internet"] else "FAILED"
+    dns_status = "OK" if report["dns"] else "FAILED"
+
+    message = f"""
+📊 NETPROBIE STATUS
+
+Device
+{report["device"]}
+
+Network
+{report["network"]}
+
+Status
+{status_icon} {report["status"]}
+
+WiFi
+{wifi_status}
+RSSI: {report["rssi"]} dBm
+
+Internet
+{internet_status}
+
+DNS
+{dns_status}
+
+Latency
+{report.get("latency", "-")} ms
+
+Packet Loss
+{report.get("packet_loss", "-")}%
+
+IP
+{report["ip"]}
+
+Last Check
+{report["timestamp"]}
+"""
+
+    return message.strip() 
+
+def format_history(history):
+
+    if not history:
+        return "📜 No history available yet."
+
+    message = "📜 NETPROBIE HISTORY\n\n"
+
+    for i, report in enumerate(history, start=1):
+
+        status_icon = {
+            "OK": "🟢",
+            "WARNING": "🟡",
+            "CRITICAL": "🔴"
+        }.get(report["status"], "⚪")
+
+        message += (
+            f"{i}. {status_icon} {report['status']}\n"
+            f"   {report['timestamp']}\n"
+            f"   {report['code']}\n"
+            f"   {report['diagnosis']}\n\n"
+        )
+
+    return message.strip()
+
+def format_setup_info(report, server_ip):
+
+    if report is None:
+        return "⚙️ Belum ada informasi setup."
+
+    return f"""⚙️ NETPROBIE SETUP
+
+Device
+{report["device"]}
+
+WiFi
+{report["network"]}
+
+ESP32 IP
+{report["ip"]}
+
+Flask Server
+{server_ip}:5000
+
+Setup Page
+http://{report["ip"]}"""
